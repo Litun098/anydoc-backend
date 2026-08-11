@@ -1,0 +1,40 @@
+# Dependency directories
+node_modules/
+
+# Production build outputs
+dist/
+build/
+
+# Local environment & secret configuration files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# File uploads directory (keep folder, ignore contents)
+uploads/*
+!uploads/.gitkeep
+
+# Application logs & debug traces
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS metadata & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Testing & coverage output
+coverage/
+.vitest/
