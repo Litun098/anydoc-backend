@@ -9,6 +9,7 @@ import { chatRouter } from './routes/chat.routes.js';
 import { sseRouter } from './routes/sse.routes.js';
 import { agentRouter } from './routes/agent.routes.js';
 import { webhooksRouter } from './routes/webhooks.routes.js';
+import { exportRouter } from './routes/export.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiRateLimiter, authRateLimiter } from './middleware/rateLimiter.js';
 import { weaviateService } from './services/weaviate.service.js';
@@ -54,6 +55,7 @@ app.use(`${config.apiPrefix}/chat`, chatRouter);
 app.use(`${config.apiPrefix}/chat/stream`, sseRouter);
 app.use(`${config.apiPrefix}/agent`, agentRouter);
 app.use(`${config.apiPrefix}/webhooks`, webhooksRouter);
+app.use(`${config.apiPrefix}/export`, exportRouter);
 
 // Centralized Error Handler
 app.use(errorHandler);

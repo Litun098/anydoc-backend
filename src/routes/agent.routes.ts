@@ -61,6 +61,8 @@ router.post('/chat', async (req: AuthenticatedRequest, res: Response, next) => {
       sources: agentResult.sources,
       actions: agentResult.agentActions,
       chart_data: agentResult.chartData,
+      export_url: agentResult.exportUrl,
+      export_filename: agentResult.exportFilename,
       saved_message: savedMessage,
     });
   } catch (err) {
@@ -115,6 +117,8 @@ router.post('/process', async (req: AuthenticatedRequest, res: Response, next) =
         sources: agentResult.sources,
         chart_data: agentResult.chartData,
         actions: agentResult.agentActions,
+        export_url: agentResult.exportUrl,
+        export_filename: agentResult.exportFilename,
       },
     });
   } catch (err) {
