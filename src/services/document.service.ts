@@ -4,7 +4,7 @@ import { chunkerService } from './chunker.service.js';
 import { embedderService } from './embedder.service.js';
 import { weaviateService } from './weaviate.service.js';
 import { storageService } from './storage.service.js';
-import { documentQueue } from '../workers/documentQueue.js';
+import { queueService } from './queue.service.js';
 import fs from 'fs/promises';
 
 export interface DocumentRecord {
@@ -91,12 +91,12 @@ export class DocumentService {
       throw new Error(`Failed to create document record: ${insertError?.message}`);
     }
 
-    // Step 3: Check if file > 5MB -> Dispatch to BullMQ worker queue asynchronously
+    // Step 3: Check if file > 5MB -> Dispatch to worker queue asynchronously (BullMQ or QStash)
     const LARGE_FILE_THRESHOLD = 5 * 1024 * 1024; // 5MB
     if (fileSize > LARGE_FILE_THRESHOLD) {
-      console.log(`[DocumentService] File size (${(fileSize / (1024 * 1024)).toFixed(2)}MB) > 5MB. Dispatching to BullMQ queue...`);
+      console.log(`[DocumentService] File size (${(fileSize / (1024 * 1024)).toFixed(2)}MB) > 5MB. Dispatching to worker queue...`);
       try {
-        await documentQueue.add('process-document', {
+        await queueService.addDocumentJob({
           documentId: docRecord.id,
           userId,
           filePath,
@@ -104,7 +104,7 @@ export class DocumentService {
         });
         return docRecord;
       } catch (queueErr) {
-        console.warn('[DocumentService] BullMQ dispatch error, falling back to sync processing:', queueErr);
+        console.warn('[DocumentService] Queue dispatch error, falling back to sync processing:', queueErr);
       }
     }
 
