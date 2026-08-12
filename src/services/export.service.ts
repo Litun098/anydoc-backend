@@ -214,18 +214,59 @@ export class ExportService {
   }
 
   /**
+   * Helper to parse raw markdown response text into structured PowerPoint slides.
+   */
+  private parseMarkdownToSlides(title: string, content: string): SlideContent[] {
+    const sections = content.split(/(?=\n#{1,3}\s+)/g);
+    const slides: SlideContent[] = [];
+
+    for (const section of sections) {
+      const trimmed = section.trim();
+      if (!trimmed) continue;
+
+      const lines = trimmed.split('\n');
+      let slideTitle = title;
+      const bullets: string[] = [];
+      const bodyLines: string[] = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        if (line.startsWith('#')) {
+          slideTitle = line.replace(/^#{1,3}\s+/, '').replace(/\*\*/g, '');
+        } else if (line.startsWith('- ') || line.startsWith('* ') || line.match(/^\d+\.\s+/)) {
+          bullets.push(line.replace(/^(?:[-*]|\d+\.)\s+/, '').replace(/\*\*/g, ''));
+        } else {
+          bodyLines.push(line.replace(/\*\*/g, ''));
+        }
+      }
+
+      slides.push({
+        title: slideTitle,
+        bullets: bullets.length > 0 ? bullets : undefined,
+        body: bodyLines.length > 0 ? bodyLines.join(' ') : undefined,
+      });
+    }
+
+    return slides.length > 0 ? slides : [{ title, body: content }];
+  }
+
+  /**
    * Universal export dispatcher based on format preference.
    */
   public async exportDocument(options: ExportRequestOptions): Promise<{ filename: string; downloadUrl: string }> {
     const { format, title, content = '', slides = [], tableData = [] } = options;
     let filename = '';
 
+    const effectiveSlides = slides.length > 0 ? slides : this.parseMarkdownToSlides(title, content);
+
     switch (format.toLowerCase()) {
       case 'pptx':
       case 'powerpoint':
       case 'presentation':
       case 'deck':
-        filename = await this.generatePPTX(title, slides.length > 0 ? slides : [{ title: 'Executive Summary', body: content }]);
+        filename = await this.generatePPTX(title, effectiveSlides);
         break;
       case 'pdf':
         filename = await this.generatePDF(title, content);
